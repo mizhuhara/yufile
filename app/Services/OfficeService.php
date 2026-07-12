@@ -52,29 +52,53 @@ class OfficeService
      */
     public function excelToPdf(string $filePath, string $outputPath): string
     {
-        $spreadsheet = SpreadsheetIOFactory::load($filePath);
+        // Detect the correct reader type from content (not just extension)
+        $readerType = SpreadsheetIOFactory::identify($filePath);
+        $reader = SpreadsheetIOFactory::createReader($readerType);
+        $reader->setReadDataOnly(false);
+        $spreadsheet = $reader->load($filePath);
+
         $sheet = $spreadsheet->getActiveSheet();
 
-        $html  = '<html><head><style>';
-        $html .= 'body{font-family:Arial,sans-serif;font-size:11px;}';
-        $html .= 'table{border-collapse:collapse;width:100%;}';
-        $html .= 'td,th{border:1px solid #ccc;padding:4px 8px;word-break:break-word;}';
-        $html .= 'th{background:#f0f0f0;font-weight:bold;}';
-        $html .= '</style></head><body><table>';
+        // Get actual used range to avoid iterating empty rows/cols
+        $highestRow    = $sheet->getHighestDataRow();
+        $highestColumn = $sheet->getHighestDataColumn();
 
-        $firstRow = true;
-        foreach ($sheet->getRowIterator() as $row) {
-            $html .= $firstRow ? '<thead><tr>' : '<tr>';
-            foreach ($row->getCellIterator() as $cell) {
-                $tag   = $firstRow ? 'th' : 'td';
-                $value = htmlspecialchars((string) $cell->getFormattedValue());
-                $html .= "<{$tag}>{$value}</{$tag}>";
+        $html  = '<html><head><style>';
+        $html .= 'body{font-family:Arial,sans-serif;font-size:10px;margin:10px;}';
+        $html .= 'table{border-collapse:collapse;width:100%;table-layout:fixed;}';
+        $html .= 'td,th{border:1px solid #ccc;padding:3px 6px;word-break:break-word;overflow:hidden;}';
+        $html .= 'th{background:#e8e8e8;font-weight:bold;text-align:center;}';
+        $html .= 'tr:nth-child(even) td{background:#f9f9f9;}';
+        $html .= '</style></head><body>';
+
+        if ($highestRow < 1) {
+            // Empty spreadsheet
+            $html .= '<p style="color:#999;text-align:center;">No data found in spreadsheet.</p>';
+        } else {
+            $html .= '<table>';
+            for ($rowIndex = 1; $rowIndex <= $highestRow; $rowIndex++) {
+                $isHeader = ($rowIndex === 1);
+                $html .= $isHeader ? '<thead><tr>' : '<tr>';
+
+                $cellRange = 'A' . $rowIndex . ':' . $highestColumn . $rowIndex;
+                foreach ($sheet->getRowIterator($rowIndex, $rowIndex) as $row) {
+                    // iterateOnlyExistingCells=false ensures all columns are rendered
+                    $cellIter = $row->getCellIterator('A', $highestColumn);
+                    $cellIter->setIterateOnlyExistingCells(false);
+                    foreach ($cellIter as $cell) {
+                        $tag   = $isHeader ? 'th' : 'td';
+                        $value = htmlspecialchars((string) $cell->getFormattedValue(), ENT_QUOTES, 'UTF-8');
+                        $html .= "<{$tag}>{$value}</{$tag}>";
+                    }
+                }
+
+                $html .= $isHeader ? '</tr></thead><tbody>' : '</tr>';
             }
-            $html .= $firstRow ? '</tr></thead><tbody>' : '</tr>';
-            $firstRow = false;
+            $html .= '</tbody></table>';
         }
 
-        $html .= '</tbody></table></body></html>';
+        $html .= '</body></html>';
 
         $dompdf = $this->makeDompdf('landscape');
         $dompdf->loadHtml($html);

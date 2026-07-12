@@ -523,12 +523,23 @@
                     this.progress = 100;
                     this.progressText = 'Finalizing...';
 
-                    // Safely parse JSON (might fail if server returns HTML)
+                    // Safely parse JSON (might fail if server returns HTML error)
                     let data = {};
+                    const rawText = await response.text();
                     try {
-                        data = await response.json();
+                        data = JSON.parse(rawText);
                     } catch (jsonErr) {
-                        throw new Error('Server returned an unexpected response. Please try again.');
+                        console.error('Server raw response (non-JSON):', rawText.substring(0, 500));
+                        // Try to extract meaningful error from HTML
+                        const htmlMatch = rawText.match(/<title>([^<]+)<\/title>/);
+                        const errTitle = htmlMatch ? htmlMatch[1] : '';
+                        throw new Error(
+                            response.status === 419 ? 'Session expired. Please refresh the page and try again.' :
+                            response.status === 413 ? 'File is too large for the server to accept.' :
+                            response.status === 500 ? 'Server error (500). Please check the file and try again.' :
+                            errTitle ? `Server error: ${errTitle}` :
+                            `Server returned an unexpected response (HTTP ${response.status}). Please try again.`
+                        );
                     }
 
                     if (!response.ok) {
@@ -552,6 +563,7 @@
 
                 } catch (error) {
                     clearInterval(progressInterval);
+                    console.error('Processing error:', error);
                     this.errorMessage = error.message || 'An unexpected error occurred. Please try again.';
                     this.step = 'error';
 

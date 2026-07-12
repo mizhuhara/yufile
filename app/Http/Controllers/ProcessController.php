@@ -140,15 +140,19 @@ class ProcessController extends Controller
                 'trace'    => $e->getTraceAsString(),
             ]);
 
-            ProcessingHistory::create([
-                'user_id'         => $user?->id,
-                'tool_name'       => $tool,
-                'tool_category'   => $category,
-                'input_file_name' => $inputFiles[0]?->getClientOriginalName() ?? 'unknown',
-                'status'          => 'failed',
-                'error_message'   => $e->getMessage(),
-                'ip_address'      => $request->ip(),
-            ]);
+            try {
+                ProcessingHistory::create([
+                    'user_id'         => $user?->id,
+                    'tool_name'       => $tool,
+                    'tool_category'   => $category,
+                    'input_file_name' => $inputFiles[0]?->getClientOriginalName() ?? 'unknown',
+                    'status'          => 'failed',
+                    'error_message'   => $e->getMessage(),
+                    'ip_address'      => $request->ip(),
+                ]);
+            } catch (\Throwable $dbErr) {
+                Log::error('YUFILE DB History Error: ' . $dbErr->getMessage());
+            }
 
             return response()->json([
                 'error' => 'Processing failed: ' . $e->getMessage(),
@@ -449,7 +453,8 @@ class ProcessController extends Controller
     private function handleOfficeConvert(array $inputFiles, string $tempDir, string $type): array
     {
         $file       = $inputFiles[0];
-        $inputPath  = $file->path();
+        // Use storeTemp() for reliable access (avoids PHP temp file race conditions)
+        $inputPath  = $this->storeTemp($file);
         $baseName   = pathinfo($file->getClientOriginalName(), PATHINFO_FILENAME);
         $outputName = $baseName . '_' . uniqid() . '.pdf';
         $outputPath = storage_path("app/public/{$outputName}");
@@ -459,6 +464,8 @@ class ProcessController extends Controller
             'excel'       => $this->officeService->excelToPdf($inputPath, $outputPath),
             'powerpoint'  => $this->officeService->powerpointToPdf($inputPath, $outputPath),
         };
+
+        @unlink($inputPath);
 
         return $this->result($outputName, $outputPath);
     }
