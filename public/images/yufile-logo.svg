@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 144" fill="none">
+  <defs>
+    <linearGradient id="yf-top" x1="56" y1="8" x2="108" y2="86" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#005EFF"/>
+      <stop offset="100%" stop-color="#0044D6"/>
+    </linearGradient>
+    <linearGradient id="yf-mid" x1="28" y1="36" x2="106" y2="112" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#00C2FA"/>
+      <stop offset="100%" stop-color="#00A6E8"/>
+    </linearGradient>
+    <linearGradient id="yf-bot" x1="14" y1="60" x2="86" y2="136" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0039AD"/>
+      <stop offset="100%" stop-color="#00267D"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Top-right electric blue piece -->
+  <path d="M55 34 L81 8 C84 5 87 4 91 4 L99 4 C104 4 108 8 108 13 L108 82 C108 84 106 85 104 83 L55 34 Z" fill="url(#yf-top)"/>
+
+  <!-- Middle diagonal cyan band -->
+  <path d="M27 54 L41 40 C45 36 51 36 55 40 L103 88 C107 92 107 98 103 102 L90 115 C88 117 85 117 83 115 L27 59 C25 57 25 56 27 54 Z" fill="url(#yf-mid)"/>
+
+  <!-- Bottom-left deep royal blue piece -->
+  <path d="M22 61 L83 122 C85 124 84 127 82 129 L78 133 C75 136 71 138 66 138 L24 138 C17 138 12 133 12 126 L12 75 C12 71 14 67 17 64 L20 61 C21 60 21 60 22 61 Z" fill="url(#yf-bot)"/>
+</svg>
