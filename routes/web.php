@@ -112,6 +112,8 @@ Route::prefix('tools')->group(function () {
 // ========================
 Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin'])->group(function () {
     Route::get('/', [AdminController::class, 'dashboard'])->name('dashboard');
+    Route::get('/stats', [AdminController::class, 'getStats'])->name('stats');
+    Route::get('/processing-history/latest', [ProcessingHistoryController::class, 'getLatest'])->name('processing-history.latest');
     Route::resource('users', UserController::class);
     Route::resource('processing-history', ProcessingHistoryController::class)->except(['create', 'store', 'edit', 'update']);
 

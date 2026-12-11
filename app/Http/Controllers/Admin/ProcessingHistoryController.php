@@ -4,54 +4,37 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\ProcessingHistory;
-use Illuminate\Http\Request;
 
 class ProcessingHistoryController extends Controller
 {
-    public function index(Request $request)
+    public function index()
     {
-        $query = ProcessingHistory::with('user');
-
-        if ($search = $request->get('search')) {
-            $query->where(function ($q) use ($search) {
-                $q->where('tool_name', 'like', "%{$search}%")
-                  ->orWhereHas('user', fn($uq) => $uq->where('name', 'like', "%{$search}%")
-                      ->orWhere('email', 'like', "%{$search}%"));
-            });
-        }
-
-        if ($status = $request->get('status')) {
-            $query->where('status', $status);
-        }
-
-        if ($tool = $request->get('tool')) {
-            $query->where('tool_name', $tool);
-        }
-
-        if ($date_from = $request->get('date_from')) {
-            $query->whereDate('created_at', '>=', $date_from);
-        }
-
-        if ($date_to = $request->get('date_to')) {
-            $query->whereDate('created_at', '<=', $date_to);
-        }
-
-        $processes = $query->latest()->paginate(20);
-        $tool_types = ProcessingHistory::select('tool_name')->distinct()->pluck('tool_name');
-
-        return view('admin.processing-history.index', compact('processes', 'tool_types'));
+        $history = ProcessingHistory::with('user')->latest()->paginate(20);
+        return view('admin.processing-history.index', compact('history'));
     }
 
     public function show(ProcessingHistory $processingHistory)
     {
-        $processingHistory->load('user');
         return view('admin.processing-history.show', compact('processingHistory'));
     }
 
-    public function destroy(ProcessingHistory $processingHistory)
+    public function getLatest()
     {
-        $processingHistory->delete();
-        return redirect()->route('admin.processing-history.index')
-            ->with('success', 'Processing record deleted successfully.');
+        $history = ProcessingHistory::with('user')
+            ->latest()
+            ->take(20)
+            ->get()
+            ->map(function ($item) {
+                return [
+                    'id' => $item->id,
+                    'file_name' => $item->file_name ?? 'N/A',
+                    'tool_name' => $item->tool_name ?? 'Unknown',
+                    'user_name' => $item->user?->name ?? 'Guest',
+                    'status' => $item->status ?? 'pending',
+                    'created_at' => $item->created_at->format('M d, Y H:i'),
+                ];
+            });
+
+        return response()->json($history);
     }
 }
