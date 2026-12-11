@@ -1,37 +1,32 @@
 @import 'tailwindcss';
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';
 
 @theme {
-    --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
-        'Segoe UI Symbol', 'Noto Color Emoji';
-    --color-primary: #E53935;
-    --color-primary-50: #fdf2f2;
-    --color-primary-100: #fce4e4;
-    --color-primary-200: #f9cdcd;
-    --color-primary-300: #f4a5a5;
-    --color-primary-400: #ec7474;
-    --color-primary-500: #e53935;
-    --color-primary-600: #d32f2f;
-    --color-primary-700: #b71c1c;
-    --color-primary-800: #961515;
-    --color-primary-900: #7b1212;
-    --color-primary-950: #440606;
-    --color-dark: #0f0f0f;
-    --color-dark-100: #1a1a1a;
-    --color-dark-200: #2a2a2a;
-    --color-dark-300: #3a3a3a;
+    --font-sans: 'Inter', ui-sans-serif, system-ui, -apple-system, sans-serif;
+    --font-display: 'Plus Jakarta Sans', 'Inter', ui-sans-serif, system-ui, sans-serif;
 
-    --animate-fade-in: fade-in 0.6s ease-out;
-    --animate-slide-up: slide-up 0.6s ease-out;
-    --animate-slide-down: slide-down 0.4s ease-out;
-    --animate-scale-in: scale-in 0.3s ease-out;
-    --animate-float: float 6s ease-in-out infinite;
-    --animate-float-delayed: float 8s ease-in-out infinite;
-    --animate-blob: blob 8s ease-in-out infinite;
-    --animate-ripple: ripple 0.6s linear;
-    --animate-shimmer: shimmer 2s infinite;
+    --color-primary: #6366F1;
+    --color-primary-50: #EEF2FF;
+    --color-primary-100: #E0E7FF;
+    --color-primary-200: #C7D2FE;
+    --color-primary-300: #A5B4FC;
+    --color-primary-400: #818CF8;
+    --color-primary-500: #6366F1;
+    --color-primary-600: #4F46E5;
+    --color-primary-700: #4338CA;
+
+    --color-dark: #090A0F;
+    --color-dark-100: #11131C;
+    --color-dark-200: #181B28;
+    --color-dark-300: #262A3D;
+
+    --animate-fade-in: fade-in 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+    --animate-slide-up: slide-up 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+    --animate-scale-in: scale-in 0.25s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 @keyframes fade-in {
@@ -40,106 +35,142 @@
 }
 
 @keyframes slide-up {
-    from { opacity: 0; transform: translateY(30px); }
-    to { opacity: 1; transform: translateY(0); }
-}
-
-@keyframes slide-down {
-    from { opacity: 0; transform: translateY(-20px); }
+    from { opacity: 0; transform: translateY(12px); }
     to { opacity: 1; transform: translateY(0); }
 }
 
 @keyframes scale-in {
-    from { opacity: 0; transform: scale(0.9); }
+    from { opacity: 0; transform: scale(0.96); }
     to { opacity: 1; transform: scale(1); }
 }
 
-@keyframes float {
-    0%, 100% { transform: translateY(0px); }
-    50% { transform: translateY(-20px); }
-}
-
-@keyframes blob {
-    0%, 100% { border-radius: 40% 60% 60% 40% / 60% 30% 70% 40%; transform: translate(0, 0) scale(1); }
-    25% { border-radius: 60% 40% 30% 70% / 50% 60% 40% 50%; transform: translate(20px, -30px) scale(1.05); }
-    50% { border-radius: 30% 70% 50% 50% / 60% 40% 60% 40%; transform: translate(-20px, 20px) scale(0.95); }
-    75% { border-radius: 70% 30% 60% 40% / 40% 50% 50% 60%; transform: translate(10px, -10px) scale(1.02); }
-}
-
-@keyframes ripple {
-    to { transform: scale(4); opacity: 0; }
-}
-
-@keyframes shimmer {
-    0% { background-position: -200% 0; }
-    100% { background-position: 200% 0; }
-}
-
-/* Custom scrollbar */
-::-webkit-scrollbar { width: 8px; }
-::-webkit-scrollbar-track { background: transparent; }
-::-webkit-scrollbar-thumb { background: #e5e7eb; border-radius: 4px; }
-.dark ::-webkit-scrollbar-thumb { background: #374151; }
-::-webkit-scrollbar-thumb:hover { background: #d1d5db; }
-.dark ::-webkit-scrollbar-thumb:hover { background: #4b5563; }
-
-/* Glassmorphism */
-.glass {
-    background: rgba(255, 255, 255, 0.7);
-    backdrop-filter: blur(20px);
-    -webkit-backdrop-filter: blur(20px);
-    border: 1px solid rgba(255, 255, 255, 0.2);
-}
-.dark .glass {
-    background: rgba(15, 15, 15, 0.7);
-    border: 1px solid rgba(255, 255, 255, 0.05);
-}
-
-/* Gradient text */
-.gradient-text {
-    background: linear-gradient(135deg, #E53935 0%, #ff6f61 100%);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    background-clip: text;
-}
-
-/* Drag and drop zone */
-.drag-over {
-    border-color: #E53935 !important;
-    background: rgba(229, 57, 53, 0.05) !important;
-}
-
-/* Skeleton loading */
-.skeleton {
-    background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
-    background-size: 200% 100%;
-    animation: shimmer 2s infinite;
-}
-.dark .skeleton {
-    background: linear-gradient(90deg, #1a1a1a 25%, #2a2a2a 50%, #1a1a1a 75%);
-    background-size: 200% 100%;
-}
-
-/* File upload progress */
-.upload-progress {
-    transition: width 0.3s ease;
-}
-
-/* Smooth scroll */
 html {
     scroll-behavior: smooth;
+    color-scheme: light;
 }
 
-/* Typing cursor */
-.typing-cursor {
-    display: inline-block;
-    width: 3px;
-    height: 1em;
-    background: #E53935;
-    margin-left: 2px;
-    animation: blink 1s step-end infinite;
-    vertical-align: text-bottom;
+html.dark {
+    color-scheme: dark;
 }
-@keyframes blink {
-    50% { opacity: 0; }
+
+@media (pointer: fine) {
+    html {
+        overscroll-behavior: none;
+    }
+}
+
+body {
+    background-color: #F8FAFC;
+    color: #0F172A;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    -webkit-tap-highlight-color: rgba(99, 102, 241, 0.16);
+}
+
+.dark body,
+body.dark {
+    background-color: #090A0F;
+    color: #F1F5F9;
+}
+
+h1, h2, h3, h4, .font-display {
+    font-family: var(--font-display);
+    text-wrap: balance;
+    letter-spacing: -0.03em;
+}
+
+p {
+    text-wrap: pretty;
+}
+
+section[id],
+div[id] {
+    scroll-margin-top: 5.5rem;
+}
+
+a, button, label[for] {
+    touch-action: manipulation;
+}
+
+.dark select,
+.dark select option {
+    background-color: #181B28;
+    color: #F1F5F9;
+}
+
+/* Linear/Stripe style subtle specular surfaces */
+.surface-nav {
+    background: rgba(248, 250, 252, 0.85);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border-bottom: 1px solid rgba(15, 23, 42, 0.08);
+}
+
+.dark .surface-nav {
+    background: rgba(9, 10, 15, 0.82);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.studio-card {
+    background: #FFFFFF;
+    border: 1px solid rgba(15, 23, 42, 0.09);
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+}
+
+.dark .studio-card {
+    background: linear-gradient(180deg, rgba(24, 27, 40, 0.72) 0%, rgba(17, 19, 28, 0.88) 100%);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 12px 32px -16px rgba(0, 0, 0, 0.6);
+}
+
+.studio-stage {
+    background: radial-gradient(circle at 50% 42%, rgba(99, 102, 241, 0.14) 0%, rgba(248, 250, 252, 0) 68%), #F1F5F9;
+    border: 1px solid rgba(15, 23, 42, 0.09);
+}
+
+.dark .studio-stage {
+    background: radial-gradient(circle at 50% 42%, rgba(99, 102, 241, 0.18) 0%, rgba(17, 19, 28, 0) 68%), #0E1018;
+    border: 1px solid rgba(255, 255, 255, 0.09);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 30px 70px -24px rgba(0, 0, 0, 0.85);
+}
+
+/* Machined 3D bevel emblem */
+.emblem-3d {
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.28),
+        inset 0 -1px 0 rgba(0, 0, 0, 0.25),
+        0 8px 18px -6px rgba(0, 0, 0, 0.35);
+}
+
+/* Focus accessibility */
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible,
+[tabindex]:focus-visible {
+    outline: 2px solid #6366F1;
+    outline-offset: 2px;
+}
+
+.drag-over {
+    border-color: #6366F1 !important;
+    background: rgba(99, 102, 241, 0.08) !important;
+}
+
+.tabular-nums {
+    font-variant-numeric: tabular-nums;
+}
+
+/* Tables */
+table { width: 100%; border-collapse: collapse; }
+thead { background: #F1F5F9; border-bottom: 1px solid #E2E8F0; }
+.dark thead { background: #11131C; border-bottom-color: rgba(255, 255, 255, 0.08); }
+tbody tr { border-bottom: 1px solid #E2E8F0; transition: background-color 150ms ease; }
+.dark tbody tr { border-bottom-color: rgba(255, 255, 255, 0.06); }
+tbody tr:hover { background: #F8FAFC; }
+.dark tbody tr:hover { background: rgba(255, 255, 255, 0.03); }
+td, th { padding: 0.875rem 1rem; text-align: left; }
+
+@media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
 }

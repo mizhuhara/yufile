@@ -2,115 +2,110 @@ import './bootstrap';
 
 import Alpine from 'alpinejs';
 import intersect from '@alpinejs/intersect';
+import { mountToolCanvas3D } from './three-studio';
 
 Alpine.plugin(intersect);
 window.Alpine = Alpine;
-Alpine.start();
+window.mountToolCanvas3D = mountToolCanvas3D;
 
-// Typing effect for hero section
-document.addEventListener('DOMContentLoaded', function() {
-    const typingElements = document.querySelectorAll('[data-typing-text]');
-    typingElements.forEach(el => {
-        const text = el.getAttribute('data-typing-text');
-        const speed = parseInt(el.getAttribute('data-typing-speed') || '50');
-        let index = 0;
-        
-        function type() {
-            if (index < text.length) {
-                el.textContent += text.charAt(index);
-                index++;
-                setTimeout(type, speed);
-            }
-        }
-        type();
-    });
-
-    // Counter animation
-    const counterElements = document.querySelectorAll('[data-counter]');
-    const observerOptions = { threshold: 0.5 };
-    
-    const counterObserver = new IntersectionObserver((entries) => {
-        entries.forEach(entry => {
-            if (entry.isIntersecting) {
-                const el = entry.target;
-                const target = parseInt(el.getAttribute('data-counter'));
-                const duration = parseInt(el.getAttribute('data-duration') || '2000');
-                const step = Math.max(1, Math.floor(target / (duration / 16)));
-                let current = 0;
-                
-                const updateCounter = () => {
-                    current += step;
-                    if (current < target) {
-                        el.textContent = current.toLocaleString();
-                        requestAnimationFrame(updateCounter);
-                    } else {
-                        el.textContent = target.toLocaleString();
-                    }
-                };
-                updateCounter();
-                counterObserver.unobserve(el);
-            }
-        });
-    }, observerOptions);
-    
-    counterElements.forEach(el => counterObserver.observe(el));
-
-    // Ripple effect on buttons
-    document.addEventListener('click', function(e) {
-        const btn = e.target.closest('[data-ripple]');
-        if (!btn) return;
-        
-        const ripple = document.createElement('span');
-        const rect = btn.getBoundingClientRect();
-        const size = Math.max(rect.width, rect.height);
-        
-        ripple.style.cssText = `
-            position: absolute;
-            top: ${e.clientY - rect.top - size/2}px;
-            left: ${e.clientX - rect.left - size/2}px;
-            width: ${size}px;
-            height: ${size}px;
-            border-radius: 50%;
-            background: rgba(255, 255, 255, 0.3);
-            pointer-events: none;
-            animation: ripple 0.6s linear;
-        `;
-        
-        btn.style.position = 'relative';
-        btn.style.overflow = 'hidden';
-        btn.appendChild(ripple);
-        
-        setTimeout(() => ripple.remove(), 600);
-    });
-
-    // Navbar scroll effect
-    const navbar = document.querySelector('[data-navbar]');
-    if (navbar) {
-        window.addEventListener('scroll', () => {
-            if (window.scrollY > 20) {
-                navbar.classList.add('scrolled');
-            } else {
-                navbar.classList.remove('scrolled');
-            }
-        });
+function syncThemeColor(isDark) {
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) {
+        meta.setAttribute('content', isDark ? '#090A0F' : '#F8FAFC');
     }
-});
+}
 
-// Dark mode toggle
 document.addEventListener('alpine:init', () => {
     Alpine.store('theme', {
         init() {
             const saved = localStorage.getItem('theme');
-            if (saved === 'dark' || (!saved && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
-                document.documentElement.classList.add('dark');
-                this.isDark = true;
-            }
+            // Default to Modern Dark 3D Studio unless user explicitly chose light
+            this.isDark = saved ? saved === 'dark' : true;
+            document.documentElement.classList.toggle('dark', this.isDark);
+            syncThemeColor(this.isDark);
         },
-        isDark: false,
+        isDark: true,
         toggle() {
             this.isDark = !this.isDark;
-            document.documentElement.classList.toggle('dark');
+            document.documentElement.classList.toggle('dark', this.isDark);
             localStorage.setItem('theme', this.isDark ? 'dark' : 'light');
+            syncThemeColor(this.isDark);
         }
     });
 });
+
+// Interactive Three.js Hero 3D Stage Alpine component
+window.threeHeroStage = function (tools) {
+    return {
+        tools,
+        activeIndex: 0,
+        autoRotate: true,
+        controller: null,
+
+        get activeTool() {
+            return this.tools[this.activeIndex];
+        },
+
+        init() {
+            const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            this.autoRotate = !prefersReduced;
+
+            this.$nextTick(() => {
+                if (this.$refs.canvasHost) {
+                    this.controller = mountToolCanvas3D(this.$refs.canvasHost, {
+                        category: this.activeTool.id,
+                        interactive: true,
+                        scale: 1.05,
+                    });
+                }
+            });
+        },
+
+        selectTool(idx) {
+            this.activeIndex = idx;
+            this.controller?.setCategory(this.activeTool.id);
+        },
+
+        toggleAutoRotate() {
+            if (this.controller) {
+                this.autoRotate = this.controller.toggleAutoRotate();
+            }
+        },
+
+        resetView() {
+            this.controller?.resetView();
+            const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            this.autoRotate = !prefersReduced;
+        },
+
+        onKeyDown(e) {
+            if (!this.controller) return;
+            if (e.key === 'ArrowLeft') {
+                e.preventDefault();
+                this.autoRotate = false;
+                this.controller.nudgeRotation(-0.32, 0);
+            } else if (e.key === 'ArrowRight') {
+                e.preventDefault();
+                this.autoRotate = false;
+                this.controller.nudgeRotation(0.32, 0);
+            } else if (e.key === 'ArrowUp') {
+                e.preventDefault();
+                this.autoRotate = false;
+                this.controller.nudgeRotation(0, -0.22);
+            } else if (e.key === 'ArrowDown') {
+                e.preventDefault();
+                this.autoRotate = false;
+                this.controller.nudgeRotation(0, 0.22);
+            } else if (e.key === ' ') {
+                e.preventDefault();
+                this.toggleAutoRotate();
+            }
+        },
+
+        destroy() {
+            this.controller?.dispose();
+        }
+    };
+};
+
+Alpine.start();
